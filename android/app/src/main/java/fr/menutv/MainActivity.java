@@ -65,6 +65,9 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);    // lecture auto des chaînes
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setUserAgentString(s.getUserAgentString() + " MenuTV-App");
+        // fluidité sur Fire Stick : rendu par la puce graphique, page pré-dessinée hors écran
+        web.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null);
+        if (android.os.Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
 
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {

@@ -169,7 +169,7 @@ function activerConsole(it){if(!it)return;if(it.t==='set'||it.t==='act')actionCo
 /* ---------- télécommande / clavier ---------- */
 function toucheConsole(e){
   const m=menuConsole(),k=e.key,bouge=()=>{e.preventDefault();tick();dessineConsole();return true;};
-  const fav=it=>{e.preventDefault();if(it&&it.t==='c')toggleFav(it.id);return true;};
+  const fav=it=>{e.preventDefault();if(it&&it.t==='c')toggleFav(it.id);else if(k==='ContextMenu')settings();return true;};   // Menu ≡ hors chaîne : réglages
   if(k==='Home'||k==='GoHome'){e.preventDefault();home();return true;}
   if(m==='barre'&&path.length===1){
     const cats=racineBarre(),cat=cats[sel],col=colonne(cat),c=cleCat(cat),r=barreLigne[c]||0;
@@ -216,9 +216,9 @@ function demarrerVagues(){
   const g=cv.getContext('2d');let dernier=0,W=0,H=0;
   const boucle=ts=>{
     vagueRaf=requestAnimationFrame(boucle);
-    if(cons.hidden||!player.hidden||document.hidden||ts-dernier<40)return;   // ~25 images/s, en pause sinon
+    if(cons.hidden||!player.hidden||document.hidden||ts-dernier<(APP?100:40))return;   // ~25 images/s (10 sur Fire TV), en pause sinon
     dernier=ts;
-    const w=Math.round(innerWidth/2),h=Math.round(innerHeight/2);
+    const r=APP?4:2,w=Math.round(innerWidth/r),h=Math.round(innerHeight/r);   // Fire TV : dessin en plus petit
     if(w!==W||h!==H){W=cv.width=w;H=cv.height=h;}
     const c=teinte(),t=ts/1000;
     const fond=g.createLinearGradient(0,0,0,H);

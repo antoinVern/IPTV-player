@@ -21,7 +21,9 @@ vid.addEventListener('resize',resolution);vid.addEventListener('loadedmetadata',
 function stopMedia(){vid.onerror=null;$('#pres').textContent='';if(hls){hls.destroy();hls=null}cancelAnimationFrame(raf);try{vid.pause()}catch(e){}vid.removeAttribute('src');vid.load();$('#perr').hidden=true}
 function err(t){const e=$('#perr');e.textContent=t;e.hidden=false}
 let hlsP=null;
-function loadHls(){return hlsP||(hlsP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s);}))}
+// hls.js : copie locale (js/lib, démarrage plus rapide, surtout sur Fire TV), sinon CDN
+function loadHls(){const charge=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();ko();};document.head.appendChild(s);});
+  return hlsP||(hlsP=charge('js/lib/hls.min.js').catch(()=>charge('https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js')).catch(e=>{hlsP=null;throw e;}));}
 function startChannel(){
   const c=db.channels[queue[qi]];if(!c)return;
   $('#pname').textContent=c.name;hMax=0;favBtn();appliqueVolume();stopMedia();bar();
@@ -45,7 +47,9 @@ function startChannel(){
       // qualité : on part de l'estimation d'un bon débit (20 Mb/s) et on ne bride pas la résolution
       // à la taille du lecteur ; tampon plus long pour éviter les coupures et les chutes de qualité
       hls=new Hls({capLevelToPlayerSize:false,abrEwmaDefaultEstimate:20e6,startLevel:-1,
-        maxBufferLength:30,maxMaxBufferLength:60,backBufferLength:30,enableWorker:true,lowLatencyMode:false});
+        enableWorker:true,lowLatencyMode:false,startFragPrefetch:true,
+        // Fire Stick : peu de mémoire, un tampon trop gros fait ramer l'appli et saccader l'image
+        ...(APP?{maxBufferLength:20,maxMaxBufferLength:30,backBufferLength:10,maxBufferSize:30e6}:{maxBufferLength:30,maxMaxBufferLength:60,backBufferLength:30})});
       hls.loadSource(src);hls.attachMedia(vid);
       hls.on(Hls.Events.MANIFEST_PARSED,(e,d)=>{
         if(d.levels&&d.levels.length>1){const best=d.levels.reduce((b,l,i)=>(l.height||0)*1e9+(l.bitrate||0)>(d.levels[b].height||0)*1e9+(d.levels[b].bitrate||0)?i:b,0);hls.startLevel=best;hls.nextLevel=best;}

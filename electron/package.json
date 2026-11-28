@@ -22,7 +22,7 @@
       "proxy.js",
       "icone.ico",
       "package.json",
-      "twitch-preload.js",
+      "applis-preload.js",
       "twitch/**"
     ],
     "extraResources": [

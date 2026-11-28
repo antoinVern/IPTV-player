@@ -178,3 +178,15 @@ body.edit .qbw{display:none}
 [data-theme=sombre] .tile.affiche{background:#0c0e13}
 [data-theme=sombre] .panel,[data-theme=sombre] .list{scrollbar-color:#3a4351 #181c24}
 [data-theme=vice] .panel{scrollbar-color:#ff4fa3 #170628}
+
+/* bouton du bas choisi à la télécommande (↓ depuis la dernière ligne) */
+.circ.foc{border-color:#59c3ef!important;transform:scale(1.12);box-shadow:0 0 0 4px rgba(89,195,239,.45),0 0 26px rgba(89,195,239,.8)!important}
+[data-theme=vice] .circ.foc{border-color:#3ef0ff!important;box-shadow:0 0 0 4px rgba(62,240,255,.4),0 0 26px rgba(62,240,255,.8)!important}
+
+/* appli Fire TV : effets coûteux retirés (flous, animations), le Fire Stick reste fluide */
+.appli #modal,.appli .tile{backdrop-filter:none!important}
+.appli .tile .affb,.appli .tu-hero{display:none}
+.appli .tu-bulles{animation:none}
+.appli .tile,.appli .tu-t,.appli .xb-cat,.appli .xb-it,.appli .xb-ico,.appli .xb-it .ic{transition:none!important}
+.appli footer svg{filter:none}
+.appli .tile .aff{box-shadow:none}

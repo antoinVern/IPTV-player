@@ -1,7 +1,7 @@
 /* ---------- YouTube, Twitch, Spotify ---------- */
 /*
  * Dossier « 📱 Applis » à l'accueil. Ce qui se passe à l'ouverture dépend de l'appareil :
- *   - appli PC (.exe)  : fenêtre dédiée, YouTube en interface TV, pubs bloquées (electron/main.js) ;
+ *   - appli PC (.exe)  : fenêtre dédiée, YouTube en qualité max, pubs bloquées (electron/main.js) ;
  *                        Spotify : appli Spotify si installée, sinon navigateur
  *   - appli Fire TV    : lance l'appli installée (SmartTube d'abord pour YouTube : sans pub),
  *                        sinon ouvre l'Appstore (MainActivity.java)
@@ -17,7 +17,7 @@ let appliOuverte=false;   // la musique de fond se tait pendant qu'une appli est
 
 function sousAppli(k){
   if(window.MenuTVAndroid)return k==='youtube'?'SmartTube (sans pub) ou YouTube':'Appli '+APPLIS[k].nom;
-  if(MAJ)return k==='spotify'?'Appli Spotify ou navigateur':k==='youtube'?'Interface TV · pubs bloquées':'Pubs bloquées';
+  if(MAJ)return k==='spotify'?'Appli Spotify ou navigateur':k==='youtube'?'Qualité max · pubs bloquées':'Pubs bloquées';
   return'Nouvel onglet';
 }
 async function ouvrirAppli(k){

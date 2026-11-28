@@ -67,10 +67,11 @@ function preparerPage() {
 }
 
 /* ---------- YouTube, Twitch, Spotify ---------- */
-// YouTube : interface TV (youtube.com/tv, faite pour la télécommande) → elle demande un navigateur de télé.
-const UA_TV = 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) 76.0.3809.146/6.0 TV Safari/537.36';
+// YouTube : site classique. L'interface TV (youtube.com/tv) est limitée à 720p par YouTube sur PC ;
+// le site classique propose jusqu'à la 4K. On se présente comme un Chrome normal (sans « Electron »).
+const UA_CHROME = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome} Safari/537.36`;
 const APPLIS = {
-  youtube: { titre: 'YouTube', url: 'https://www.youtube.com/tv', ua: UA_TV },
+  youtube: { titre: 'YouTube', url: 'https://www.youtube.com/', ua: UA_CHROME },
   twitch: { titre: 'Twitch', url: 'https://www.twitch.tv/' },
   // le lecteur web de Spotify exige un module DRM absent d'Electron : appli Spotify, sinon navigateur
   spotify: { titre: 'Spotify', protocole: 'spotify:', web: 'https://open.spotify.com/' },
@@ -106,7 +107,7 @@ function preparerBloqueur(ses) {
   return bloqueurPret;
 }
 /* Twitch colle ses pubs dans le flux vidéo : les listes de filtres n'y peuvent rien. On utilise
-   Purple AdBlock (libre, ne contacte que Twitch), injecté par twitch-preload.js. Copie livrée dans
+   Purple AdBlock (libre, ne contacte que Twitch), injecté par applis-preload.js (qui règle aussi la qualité YouTube). Copie livrée dans
    twitch/, et dernière version téléchargée au plus une fois par jour (Twitch change souvent). */
 const URL_PUB_TWITCH = 'https://raw.githubusercontent.com/arthurbolsoni/Purple-adblock/main/platform/tampermonkey/dist/purpleadblocker.user.js';
 let scriptTwitch = '';
@@ -119,7 +120,7 @@ function preparerTwitch(ses) {
   if (age > 864e5) fetch(URL_PUB_TWITCH).then((r) => (r.ok ? r.text() : '')).then((t) => {
     if (/@name\s+Purple Adblocker/.test(t) && t.length > 20000) { fs.writeFileSync(cache, t); scriptTwitch = t; }
   }).catch(() => {});
-  ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'twitch-preload.js') });
+  ses.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'applis-preload.js') });
 }
 ipcMain.on('menutv:pub-twitch', (e) => { e.returnValue = scriptTwitch; });
 const fenetresApplis = {};
@@ -141,9 +142,9 @@ async function ouvrirAppli(nom) {
     autoHideMenuBar: true, show: false, webPreferences: { partition: 'persist:applis', contextIsolation: true, nodeIntegration: false } });
   fenetresApplis[nom] = w;
   w.setMenu(null);
-  if (a.ua) w.webContents.setUserAgent(a.ua);
+  if (a.ua) w.webContents.setUserAgent(process.env.MENUTV_UA_TEST || a.ua);   // MENUTV_UA_TEST : essais uniquement
   w.once('ready-to-show', () => {
-    if (process.env.MENUTV_INVISIBLE === 'horsecran') { w.setPosition(-5000, -5000); w.showInactive(); }   // tests : affichée mais hors de l'écran
+    if (process.env.MENUTV_INVISIBLE === 'horsecran') { w.setSize(1920, 1080); w.setPosition(-5000, -5000); w.showInactive(); }   // tests : affichée mais hors de l'écran
     else if (!process.env.MENUTV_INVISIBLE) { w.maximize(); w.show(); }
   });
   w.on('closed', () => { delete fenetresApplis[nom]; if (win && !win.isDestroyed()) win.focus(); });

@@ -33,6 +33,9 @@
 
         <activity
             android:name=".MainActivity"
+            android:label="Menu TV"
+            android:icon="@drawable/icone"
+            android:banner="@drawable/banniere"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
