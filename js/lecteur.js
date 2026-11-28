@@ -26,7 +26,7 @@ function loadHls(){const charge=u=>new Promise((ok,ko)=>{const s=document.create
   return hlsP||(hlsP=charge('js/lib/hls.min.js').catch(()=>charge('https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js')).catch(e=>{hlsP=null;throw e;}));}
 function startChannel(){
   const c=db.channels[queue[qi]];if(!c)return;
-  $('#pname').textContent=c.name;hMax=0;favBtn();appliqueVolume();stopMedia();bar();
+  $('#pname').textContent=c.name;hMax=0;favBtn();$('#pvlc').hidden=c.url.startsWith('demo:');appliqueVolume();stopMedia();bar();
   if(c.url.startsWith('demo:')){vid.style.display='none';tc.style.display='block';testCard(c.name);return;}
   tc.style.display='none';vid.style.display='block';
   const id=queue[qi];let src;
@@ -36,7 +36,7 @@ function startChannel(){
     let essai=0;
     vid.onerror=()=>{if(queue[qi]!==id||player.hidden)return;
       if(!essai&&PROXY){essai=1;vid.src=px(c.url);vid.play().catch(()=>{});return;}
-      err('Lecture impossible : film indisponible, ou format ('+(c.url.split('.').pop()||'?')+') non lu par cet appareil.');};
+      err('Lecture impossible : film indisponible, ou format ('+(c.url.split('.').pop()||'?')+') non lu par cet appareil. Essaie avec VLC : touche Menu ≡ ou bouton VLC.');};
     reprise(c);vid.src=c.url;vid.play().catch(()=>{});return;
   }
   if(estVod(c))reprise(c);

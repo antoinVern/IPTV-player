@@ -17,6 +17,7 @@
         <package android:name="tv.twitch.android.app" />
         <package android:name="com.spotify.tv.android" />
         <package android:name="com.spotify.music" />
+        <package android:name="org.videolan.vlc" />
         <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="amzn" /></intent>
     </queries>
 

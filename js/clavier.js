@@ -25,7 +25,9 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='ArrowRight'||e.key==='AudioVolumeUp'||e.key==='+'){e.preventDefault();volume(.1);}
     else if(e.key==='ArrowLeft'||e.key==='AudioVolumeDown'||e.key==='-'){e.preventDefault();volume(-.1);}
     else if(e.key==='m'||e.key==='M'||e.key==='AudioVolumeMute'){e.preventDefault();muet();}
-    else if(e.key==='ContextMenu'||e.key==='*'||e.key==='s'||e.key==='S'){e.preventDefault();toggleFav(queue[qi]);}
+    else if(e.key==='ContextMenu'){e.preventDefault();optionsLecteur();}   // Menu ≡ : options (VLC, favori)
+    else if(e.key==='v'||e.key==='V'){e.preventDefault();lireVlc();}
+    else if(e.key==='*'||e.key==='s'||e.key==='S'){e.preventDefault();toggleFav(queue[qi]);}
     return;
   }
   if(menuConsole()){toucheConsole(e);return;}   // barre croisée / tuiles

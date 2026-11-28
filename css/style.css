@@ -190,3 +190,7 @@ body.edit .qbw{display:none}
 .appli .tile,.appli .tu-t,.appli .xb-cat,.appli .xb-it,.appli .xb-ico,.appli .xb-it .ic{transition:none!important}
 .appli footer svg{filter:none}
 .appli .tile .aff{box-shadow:none}
+/* bouton « VLC » du lecteur (son manquant) */
+.ptop #pvlc{width:auto;padding:0 14px;border-radius:21px;display:flex;gap:6px;align-items:center;font-size:14px;letter-spacing:.04em}
+.ptop #pvlc[hidden]{display:none}
+.ptop #pvlc b{font-weight:800}

@@ -150,6 +150,9 @@ public class MainActivity extends Activity {
         {"spotify", "com.spotify.tv.android", "com.spotify.music"},
     };
 
+    private static final String VLC = "org.videolan.vlc";
+    private static final int RETOUR_VLC = 42;
+
     class Pont {
         /** Renvoie le paquet lancé, "store" (appli absente : Appstore ouvert) ou "absent". */
         @JavascriptInterface
@@ -171,6 +174,42 @@ public class MainActivity extends Activity {
             }
             return "absent";
         }
+
+        /** Film au son illisible ici (AC3, DTS…) : ouvre VLC à la position donnée (ms).
+         *  Renvoie "ok", "store" (VLC absent : Appstore ouvert) ou "absent". */
+        @JavascriptInterface
+        public String lireVlc(String url, String titre, double positionMs) {
+            if (url == null || !url.matches("(?i)^https?://.+")) return "absent";
+            try {
+                getPackageManager().getPackageInfo(VLC, 0);
+            } catch (PackageManager.NameNotFoundException e) {
+                try {
+                    Intent s = new Intent(Intent.ACTION_VIEW, Uri.parse("amzn://apps/android?p=" + VLC));
+                    s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(s);
+                    return "store";
+                } catch (Exception e2) { return "absent"; }
+            }
+            final Intent it = new Intent(Intent.ACTION_VIEW);
+            it.setPackage(VLC);
+            it.setDataAndTypeAndNormalize(Uri.parse(url), "video/*");
+            it.putExtra("title", titre);
+            it.putExtra("from_start", false);
+            it.putExtra("position", (long) positionMs);
+            runOnUiThread(() -> {
+                try { startActivityForResult(it, RETOUR_VLC); } catch (Exception e) { /* VLC refuse : rien */ }
+            });
+            return "ok";
+        }
+    }
+
+    // VLC refermé : il renvoie où le film s'est arrêté, pour la reprise dans Menu TV
+    @Override
+    protected void onActivityResult(int code, int resultat, Intent data) {
+        super.onActivityResult(code, resultat, data);
+        if (code != RETOUR_VLC || data == null) return;
+        long pos = data.getLongExtra("extra_position", -1), duree = data.getLongExtra("extra_duration", -1);
+        web.evaluateJavascript("window.vlcFini&&vlcFini(" + pos + "," + duree + ")", null);
     }
 
     /* ---------- serveur interne ---------- */

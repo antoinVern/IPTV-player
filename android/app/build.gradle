@@ -22,8 +22,8 @@ android {
         applicationId 'fr.menutv'
         minSdk 22          // Fire OS 5 et plus récents
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
     sourceSets {
         main.assets.srcDirs += www

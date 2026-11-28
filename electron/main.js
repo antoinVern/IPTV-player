@@ -164,14 +164,42 @@ async function ouvrirAppli(nom) {
   return { ok: true, pubs };
 }
 
-/* ---------- routes réservées à ce PC : mises à jour (/__maj/…) et applis (/__appli) ---------- */
+/* ---------- VLC : films au son illisible dans le lecteur intégré (AC3, DTS…) ---------- */
+function trouverVlc() {
+  const { execFileSync } = require('child_process');
+  for (const cle of ['HKLM\\SOFTWARE\\VideoLAN\\VLC', 'HKLM\\SOFTWARE\\WOW6432Node\\VideoLAN\\VLC', 'HKCU\\SOFTWARE\\VideoLAN\\VLC']) {
+    try {
+      const m = /REG_SZ\s+(.+vlc\.exe)/i.exec(execFileSync('reg', ['query', cle, '/ve'], { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }));
+      if (m && fs.existsSync(m[1].trim())) return m[1].trim();
+    } catch {}
+  }
+  const dossiers = [process.env.ProgramFiles, process.env['ProgramFiles(x86)'], process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs')];
+  for (const d of dossiers.filter(Boolean)) { const f = path.join(d, 'VideoLAN', 'VLC', 'vlc.exe'); if (fs.existsSync(f)) return f; }
+  return null;
+}
+function lireVlc(url, titre, pos) {
+  if (!/^https?:\/\//i.test(url || '')) return { ok: false, erreur: 'adresse refusée' };
+  const exe = trouverVlc();
+  if (!exe) { shell.openExternal('https://www.videolan.org/vlc/'); return { ok: false, absent: true }; }
+  const args = ['--fullscreen', '--no-video-title-show', '--meta-title=' + String(titre || 'Menu TV').slice(0, 200)];
+  if (pos > 0) args.push('--start-time=' + Math.floor(pos));
+  args.push(url);
+  require('child_process').spawn(exe, args, { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+  return { ok: true };
+}
+
+/* ---------- routes réservées à ce PC : mises à jour (/__maj/…), applis (/__appli), VLC (/__vlc) ---------- */
 async function routesMaj(req, res, u) {
-  if (!u.pathname.startsWith('/__maj') && u.pathname !== '/__appli') return false;
+  if (!u.pathname.startsWith('/__maj') && u.pathname !== '/__appli' && u.pathname !== '/__vlc') return false;
   const json = (o) => { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); return true; };
   if (!/^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '')) { res.writeHead(403); res.end(); return true; }
   if (u.pathname === '/__appli') {
     if (req.method !== 'POST') return json({ ok: false, erreur: 'méthode' });
     try { return json(await ouvrirAppli(u.searchParams.get('nom'))); } catch (e) { return json({ ok: false, erreur: e.message }); }
+  }
+  if (u.pathname === '/__vlc') {
+    if (req.method !== 'POST') return json({ ok: false, erreur: 'méthode' });
+    try { return json(lireVlc(u.searchParams.get('url'), u.searchParams.get('titre'), +u.searchParams.get('pos') || 0)); } catch (e) { return json({ ok: false, erreur: e.message }); }
   }
   const src = source(), srcOk = !!src && fs.existsSync(path.join(src, 'index.html'));
   if (u.pathname === '/__maj/etat')
